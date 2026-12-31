@@ -1,52 +1,94 @@
-import Anthropic from '@anthropic-ai/sdk';
-
+/** Prices are US$ per million tokens at DeepSeek's peak rate. Off-peak is half, so estimates are an upper limit. */
 export const MODELS = [
-  { id: 'claude-opus-5-6', name: 'Claude Opus 5.6', note: 'most capable', input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6', note: 'half the price', input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  { id: 'deepseek-flash', name: 'DeepSeek Flash', note: 'newest and cheapest', hit: 0.006, miss: 0.3, output: 1.2 },
+  { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro', note: 'larger, costs more', hit: 0.044, miss: 1.32, output: 3.96 },
 ] as const;
 export type ModelId = (typeof MODELS)[number]['id'];
-type Request = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
 
-export class AiError extends Error {}
+export interface ToolCall { id: string; type: 'function'; function: { name: string; arguments: string } }
+export type Message =
+  | { role: 'system' | 'user'; content: string }
+  | { role: 'assistant'; content: string | null; reasoning_content?: string | null; tool_calls?: ToolCall[] }
+  | { role: 'tool'; tool_call_id: string; content: string };
+export type Answer = Extract<Message, { role: 'assistant' }>;
+export interface Request {
+  messages: Message[];
+  tools?: { type: 'function'; function: { name: string; description: string; parameters: object } }[];
+  tool_choice?: 'none' | 'auto';
+  response_format?: { type: 'json_object' };
+}
+interface Completion {
+  choices: { finish_reason: string; message: Answer }[];
+  usage?: { prompt_cache_hit_tokens?: number; prompt_cache_miss_tokens?: number; completion_tokens?: number };
+}
+
+const URL = 'https://api.deepseek.com', TIMEOUT = 120_000;
+export class AiError extends Error { constructor(message: string, public status?: number) { super(message); } }
+
+const pause = (ms: number, signal?: AbortSignal) => new Promise<void>((done, fail) => {
+  const stop = () => { clearTimeout(t); fail(signal!.reason); }, t = setTimeout(() => { signal?.removeEventListener('abort', stop); done(); }, ms);
+  signal?.addEventListener('abort', stop, { once: true });
+});
 
 /** One user's connection. The key lives in this object only: it is never stored, logged or put in a URL. */
 export class Ai {
-  /** Estimated from token counts at list price. */
+  /** Upper estimate from token counts at list price. */
   spentUsd = 0;
-  constructor(public client: Anthropic, public model: ModelId = MODELS[0].id) {}
+  #key: string;
+  constructor(key: string, public model: ModelId = MODELS[0].id, private retries = 2, private send: typeof fetch = (...a) => fetch(...a)) { this.#key = key; }
 
-  static withKey(apiKey: string, model: ModelId) {
-    // The user types in their own key, so there is no shared secret in the page to expose.
-    return new Ai(new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 2, timeout: 120_000 }), model);
+  private async call<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
+    if (!/^[\x21-\x7e]+$/.test(this.#key)) throw new AiError('The API key was not accepted.', 401);
+    for (let attempt = 0; ; attempt++) {
+      signal?.throwIfAborted();
+      let problem: AiError;
+      try {
+        const limit = AbortSignal.timeout(TIMEOUT);
+        const res = await this.send(URL + path, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${this.#key}`, ...(body && { 'content-type': 'application/json' }) }, body: body && JSON.stringify(body), signal: signal ? AbortSignal.any([signal, limit]) : limit });
+        if (res.ok) return (await res.json()) as T;
+        const said = await res.json().then((j: { error?: { message?: string } }) => j.error?.message, () => undefined);
+        problem = new AiError(said ?? `error ${res.status}`, res.status);
+        if (res.status !== 429 && res.status < 500) throw problem;
+      } catch (e) {
+        if (signal?.aborted) throw signal.reason;
+        if (e instanceof AiError) throw e;
+        if ((e as Error).name === 'TimeoutError') throw new AiError('DeepSeek took longer than two minutes to answer. Try again.');
+        problem = new AiError('unreachable', 0);
+      }
+      if (attempt >= this.retries) throw problem;
+      await pause(1000 * 2 ** attempt, signal);
+    }
   }
 
   /** Free call that confirms the key works and can use the model. */
-  async check() { await this.client.models.retrieve(this.model); }
+  async check() {
+    const { data } = await this.call<{ data: { id: string }[] }>('/models');
+    if (!data.some((m) => m.id === this.model)) throw new AiError('This API key cannot use the selected model.');
+  }
 
-  async ask(req: Omit<Request, 'model' | 'max_tokens' | 'betas' | 'fallbacks'>, signal?: AbortSignal): Promise<Anthropic.Beta.Messages.BetaMessage> {
+  async ask(req: Request, signal?: AbortSignal): Promise<Answer> {
     for (let attempt = 0; ; attempt++) {
-      const res = await this.client.beta.messages.create({ ...req, model: this.model, max_tokens: 16000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal });
-      const p = MODELS.find((m) => m.id === this.model)!, u = res.usage;
-      this.spentUsd += (u.input_tokens * p.input + u.output_tokens * p.output + (u.cache_read_input_tokens ?? 0) * p.cacheRead + (u.cache_creation_input_tokens ?? 0) * p.cacheWrite) / 1e6;
-      const stop = res.stop_reason as string;
-      if (stop === 'schema_enforcement_failed' && attempt === 0) continue;
-      if (stop === 'refusal') throw new AiError('Claude declined this request.');
-      if (stop === 'max_tokens') throw new AiError('The answer was too long and was cut off.');
-      if (stop !== 'end_turn' && stop !== 'tool_use') throw new AiError(`Claude stopped early (${stop}).`);
-      return res;
+      const res = await this.call<Completion>('/chat/completions', { ...req, model: this.model, max_tokens: 32000, thinking: { type: 'enabled' }, reasoning_effort: 'high' }, signal);
+      const p = MODELS.find((m) => m.id === this.model)!, u = res.usage ?? {}, { finish_reason: stop, message } = res.choices[0];
+      this.spentUsd += ((u.prompt_cache_hit_tokens ?? 0) * p.hit + (u.prompt_cache_miss_tokens ?? 0) * p.miss + (u.completion_tokens ?? 0) * p.output) / 1e6;
+      if (stop === 'stop' || stop === 'tool_calls') return message;
+      if (stop === 'insufficient_system_resource' && attempt === 0) continue;
+      if (stop === 'content_filter') throw new AiError('DeepSeek’s content filter blocked this request.');
+      if (stop === 'length') throw new AiError('The answer was too long and was cut off.');
+      throw new AiError(`DeepSeek stopped early (${stop}).`);
     }
   }
 }
 
-export const isAbort = (e: unknown) => e instanceof Anthropic.APIUserAbortError || (e as Error)?.name === 'AbortError';
+export const isAbort = (e: unknown) => (e as Error)?.name === 'AbortError';
 
 export function explain(e: unknown): string {
-  if (e instanceof Anthropic.AuthenticationError) return 'The API key was not accepted. Check it was copied in full.';
-  if (e instanceof Anthropic.PermissionDeniedError) return 'This API key is not allowed to use the selected model.';
-  if (e instanceof Anthropic.NotFoundError) return 'This API key cannot see the selected model.';
-  if (e instanceof Anthropic.RateLimitError) return 'The API key has reached its rate limit. Wait a minute and try again.';
-  if (e instanceof Anthropic.APIConnectionError) return 'Could not reach the Claude API. Check the internet connection or company firewall.';
-  if (e instanceof Anthropic.InternalServerError) return 'The Claude API is busy or unavailable. Try again shortly.';
-  if (e instanceof Anthropic.APIError) return `The Claude API refused the request: ${(e.error as { error?: { message?: string } } | undefined)?.error?.message ?? e.message}`;
-  return (e as Error).message;
+  const status = e instanceof AiError ? e.status : undefined;
+  if (status === undefined) return (e as Error).message;
+  if (status === 0) return 'Could not reach DeepSeek. Check the internet connection or company firewall.';
+  if (status === 401) return 'The API key was not accepted. Check it was copied in full.';
+  if (status === 402) return 'The DeepSeek account has no balance left. Top it up and try again.';
+  if (status === 429) return 'The API key has reached its rate limit. Wait a minute and try again.';
+  if (status >= 500) return 'DeepSeek is busy or unavailable. Try again shortly.';
+  return `DeepSeek refused the request: ${(e as Error).message}`;
 }

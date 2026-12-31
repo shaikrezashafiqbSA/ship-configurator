@@ -59,11 +59,13 @@ i[data-src], b[data-src] { font-style: normal; font-weight: 500; } [data-src='st
 
 /* isolate keeps the 3D view's hover labels below the workflow map */
 .bay { isolation: isolate; position: relative; overflow: hidden; min-width: 0; background: #172127; }
-.stage { position: absolute; inset: 0; } .bay[data-shop] .stage { left: 440px; } .bay[data-shop] .concept { left: 454px; }
+.stage { position: absolute; inset: 0; } .bay[data-shop] .stage { left: 440px; } .bay[data-shop] .concept { left: 440px; }
 .loading { position: absolute; inset: 0; display: grid; place-content: center; color: var(--dim); }
 .view { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
 .view button { background: #18232ae0; } .view button[aria-pressed='true'] { border-color: var(--amber); color: var(--amber); }
-.concept { position: absolute; bottom: 10px; left: 14px; font-size: 13px; color: var(--dim); }
+.concept { position: absolute; bottom: 0; left: 0; right: 0; padding: 5px 14px; font-size: 13px; color: var(--ink); background: #11191ed9; }
+.looks { position: absolute; left: 14px; right: 14px; bottom: 38px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; } .looks div { display: flex; align-items: center; background: #18232af0; border: 1px solid var(--line); border-radius: 3px; pointer-events: auto; }
+.looks span { padding: 0 4px 0 10px; font-size: 13px; color: var(--dim); } .looks button { border: 0; padding: 6px 9px; font-size: 13.5px; } .looks button:hover { background: var(--raise); } .looks button[aria-pressed='true'] { color: var(--amber); } .looks button:disabled { opacity: 0.45; }
 .tip { background: #0e1519f2; border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; width: max-content; max-width: 260px; } .tip b { display: block; font-weight: 500; } .tip span { font: 12px var(--mono); color: var(--dim); }
 .drop { position: absolute; inset: 0; margin: auto; width: min(440px, calc(100% - 32px)); height: max-content; padding: 26px 28px; text-align: center; background: #121b20ee; border: 2px dashed #56707d; border-radius: 6px; }
 .drop h2 { font-size: 30px; } .drop > p { margin: 8px auto 16px; color: var(--dim); font-size: 15px; }

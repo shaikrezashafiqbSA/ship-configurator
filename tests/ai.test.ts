@@ -1,9 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type Anthropic from '@anthropic-ai/sdk';
 import { Agent, MAX_CALLS, unbacked } from '../src/agent/ai/agent';
-import { Ai } from '../src/agent/ai/client';
-import { toRequirements, type Extracted } from '../src/agent/ai/reader';
+import { Ai, explain, type Answer, type Request } from '../src/agent/ai/client';
+import { readWithAi, toRequirements, type Extracted } from '../src/agent/ai/reader';
 import { describeDesign, runTool, type Session } from '../src/agent/ai/tools';
 import { parseSpec } from '../src/agent/parser';
 import { buildCatalogue, SAMPLE } from '../src/data/catalogue';
@@ -51,6 +50,19 @@ describe('checking what the AI read', () => {
   });
 });
 
+describe('reading with JSON mode', () => {
+  const good = JSON.stringify({ ...blank, readings: [reading({})] });
+  it('asks once for a correction when the record does not fit', async () => {
+    const { ai, sent } = fake((i) => text(i ? good : '{"title":"T"}'));
+    expect((await readWithAi(ai, email, undefined, now)).bollardPull.value).toBe(42);
+    expect(sent).toHaveLength(2); expect(sent[1].messages.at(-1)!.content).toMatch(/did not fit the schema/);
+  });
+  it('retries a blank answer and gives up after two', async () => {
+    const { ai, sent } = fake(() => text('   '));
+    await expect(readWithAi(ai, email)).rejects.toThrow(/did not fit/); expect(sent).toHaveLength(2);
+  });
+});
+
 describe('tools', () => {
   it('swaps a part and reports the engine numbers', async () => {
     const s = session(), before = s.design.battery, options = (await runTool(s, 'list_slot_options', { slot: 'battery' })).text;
@@ -72,32 +84,47 @@ describe('tools', () => {
   it('drafts ITQs but has no way to send them', async () => { const s = session(), r = await runTool(s, 'draft_itqs', {}); expect(s.openItq).toBe(true); expect(r.text).toMatch(/Nothing was sent/); });
 });
 
-type Req = { messages: { role: string; content: unknown }[]; tool_choice?: { type: string } };
 /** Stands in for the API with scripted answers, and records what was sent. */
-function fake(script: (i: number, req: Req) => object[]) {
-  const sent: Req[] = [];
-  const create = async (r: Req) => { sent.push(structuredClone(r)); const content = script(sent.length - 1, r); return { content, stop_reason: content.some((b) => (b as { type: string }).type === 'tool_use') ? 'tool_use' : 'end_turn', usage: { input_tokens: 10, output_tokens: 10 } }; };
-  return { ai: new Ai({ beta: { messages: { create } } } as unknown as Anthropic), sent };
+function fake(script: (i: number, req: Request) => Answer | number) {
+  const sent: Request[] = [];
+  const send = (async (_url: string, init: RequestInit) => {
+    const r = JSON.parse(init.body as string) as Request; sent.push(r);
+    const message = script(sent.length - 1, r);
+    if (typeof message === 'number') return Response.json({ error: { message: 'no' } }, { status: message });
+    return Response.json({ choices: [{ finish_reason: message.tool_calls ? 'tool_calls' : 'stop', message }], usage: { prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 10, completion_tokens: 10 } });
+  }) as typeof fetch;
+  return { ai: new Ai('sk-test', 'deepseek-flash', 0, send), sent };
 }
-const call = (id: string, name: string, input: object) => ({ type: 'tool_use', id, name, input }), text = (t: string) => ({ type: 'text', text: t });
+const call = (id: string, name: string, input: object | string): Answer => ({ role: 'assistant', content: '', reasoning_content: `why ${id}`, tool_calls: [{ id, type: 'function', function: { name, arguments: typeof input === 'string' ? input : JSON.stringify(input) } }] });
+const text = (t: string): Answer => ({ role: 'assistant', content: t, reasoning_content: 'why' });
 
 describe('agent loop', () => {
   it('runs the tool, returns its result and answers', async () => {
-    const s = session(), { ai, sent } = fake((i) => (i ? [text('Switched to Budget.')] : [call('a', 'select_preset', { preset: 'Budget' })]));
+    const s = session(), { ai, sent } = fake((i) => (i ? text('Switched to Budget.') : call('a', 'select_preset', { preset: 'Budget' })));
     const t = await new Agent(ai).run(s, 'show the cheap one', () => {});
     expect(t).toEqual({ reply: 'Switched to Budget.', calls: ['select_preset'], unbacked: [] }); expect(s.preset).toBe('Budget');
-    expect(sent[1].messages.at(-1)).toMatchObject({ role: 'user', content: [{ type: 'tool_result', tool_use_id: 'a', is_error: false }] });
-    expect(sent[1].messages.slice(0, 1)).toEqual(sent[0].messages);
+    expect(sent[1].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'a' });
+    expect(sent[1].messages.slice(0, 2)).toEqual(sent[0].messages);
+  });
+  it('sends earlier reasoning back, which DeepSeek requires', async () => {
+    const { ai, sent } = fake((i) => (i === 0 ? call('a', 'get_design', {}) : text('Hello.'))), a = new Agent(ai), s = session();
+    await a.run(s, 'hi', () => {}); await a.run(s, 'again', () => {});
+    expect(sent[2].messages.filter((m) => m.role === 'assistant').map((m) => m.reasoning_content)).toEqual(['why a', 'why']);
   });
   it('stops at the call limit and makes the model answer', async () => {
-    const { ai, sent } = fake((i, r) => (r.tool_choice?.type === 'none' ? [text('Out of calls.')] : [call(`c${i}`, 'get_design', {})]));
+    const { ai, sent } = fake((i, r) => (r.tool_choice === 'none' ? text('Out of calls.') : call(`c${i}`, 'get_design', {})));
     const t = await new Agent(ai).run(session(), 'loop', () => {});
     expect(t.calls).toHaveLength(MAX_CALLS); expect(t.reply).toBe('Out of calls.'); expect(sent.length).toBe(MAX_CALLS + 2);
   });
-  it('ignores calls from a model that declined before a fallback', async () => {
-    const s = session(), d = s.design, { ai } = fake(() => []);
-    ai.client.beta.messages.create = (async () => ({ content: [call('x', 'select_preset', { preset: 'Budget' }), { type: 'fallback', from: { model: 'a' }, to: { model: 'b' } }, text('Hello.')], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } })) as never;
-    expect((await new Agent(ai).run(s, 'hi', () => {})).reply).toBe('Hello.'); expect(s.design).toBe(d);
+  it('reports broken or unknown tool arguments back instead of acting on them', async () => {
+    const s = session(), d = s.design, bad = ['{"preset": "Bud', '{"preset":"Budget","budget":3}'], { ai, sent } = fake((i) => (i < 2 ? call(`b${i}`, 'select_preset', bad[i]) : text('Sorry.')));
+    await new Agent(ai).run(s, 'x', () => {});
+    expect(s.design).toBe(d); for (const m of sent[2].messages.filter((x) => x.role === 'tool')) expect(m.content).toMatch(/^Error: Invalid input/);
+  });
+  it('forgets a request that failed, so the next one is valid', async () => {
+    const { ai, sent } = fake((i) => (i ? text('Hello.') : 402)), a = new Agent(ai);
+    expect(explain(await a.run(session(), 'one', () => {}).catch((e) => e))).toMatch(/no balance left/);
+    await a.run(session(), 'two', () => {}); expect(sent[1].messages.map((m) => m.role)).toEqual(['system', 'user']);
   });
   it('flags a figure no tool returned, and allows rounding', () => {
     const known = describeDesign(session()), cost = evaluate(cat, built.presets[1].design, req).totals.cost / 1e6;

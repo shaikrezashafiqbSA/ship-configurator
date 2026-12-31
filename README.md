@@ -14,15 +14,16 @@ npm run build    # static site in dist/
 1. Drag `specs/client_rfq_selat_harbour_tug.docx` onto the page. The `.pdf` and `.md` versions give the same result.
 2. Drag `specs/client_email_kepulauan_tug.txt`: an informal enquiry with gaps, to see what gets flagged.
 3. Click a slot, or a part of the ship, to swap parts. Type changes in the console, such as `cheaper battery, keep 6 hours endurance`.
-4. Click any step in the strip at the top to open the workflow map: data sources, how each is read, and the steps from client spec to procurement. Left and right arrow keys move through it.
-5. Copy `data/sample/inventory.csv` or `purchases.csv`, edit it, and drop it on the page. The design is rebuilt from your data.
+4. Under the ship, switch the bow, the bridge and the setting. These change the look only: no cost, speed or test result depends on them. The hull is drawn at its catalogue length and beam.
+5. Click any step in the strip at the top to open the workflow map: data sources, how each is read, and the steps from client spec to procurement. Left and right arrow keys move through it.
+6. Copy `data/sample/inventory.csv` or `purchases.csv`, edit it, and drop it on the page. The design is rebuilt from your data.
 
 ## AI assistant
 
-Click **Turn on AI** and enter a Claude API key. The key stays in the tab's memory and is gone on reload. Without a key the app uses fixed rules.
+Click **Turn on AI** and enter a DeepSeek API key. The key stays in the tab's memory and is gone on reload. Without a key the app uses fixed rules. With AI on, client text goes to DeepSeek, whose privacy policy says it stores data in China.
 
-- **Reading a spec** (`src/agent/ai/reader.ts`): Claude quotes the client for every value. Code checks that each quote is in the document, converts units, and leaves anything unsupported empty or asks. The app never assumes or converts a currency.
-- **Console** (`src/agent/ai/agent.ts`, `tools.ts`): Claude works through 9 tools that run the same engine as the buttons, at most 12 calls per request. It has no tool to send or order anything. Figures in a reply that match no tool result are flagged.
+- **Reading a spec** (`src/agent/ai/reader.ts`): DeepSeek quotes the client for every value. Code checks that each quote is in the document, converts units, and leaves anything unsupported empty or asks. The app never assumes or converts a currency.
+- **Console** (`src/agent/ai/agent.ts`, `tools.ts`): DeepSeek works through 9 tools that run the same engine as the buttons, at most 12 calls per request. It has no tool to send or order anything. Figures in a reply that match no tool result are flagged.
 
 `npm run eval` runs 20 live cases and writes `eval/results.md`. Copy `.env.example` to `.env.local` and add a key first. It makes real, billed API calls.
 

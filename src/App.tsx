@@ -20,6 +20,8 @@ import rfqDocx from '../specs/client_rfq_selat_harbour_tug.docx?url';
 import rfqPdf from '../specs/client_rfq_selat_harbour_tug.pdf?url';
 import emailTxt from '../specs/client_email_kepulauan_tug.txt?url';
 
+import type { Look } from './bay/Bay3D';
+
 const Bay3D = lazy(() => import('./bay/Bay3D'));
 const SAMPLES = [
   { name: 'client_rfq_selat_harbour_tug.docx', url: rfqDocx, label: 'Formal RFQ, Word' },
@@ -28,6 +30,9 @@ const SAMPLES = [
 ];
 const sampleCatalogue = buildCatalogue(SAMPLE);
 interface Message { who: 'you' | 'agent'; text: string }
+
+type Option = [name: string, on: boolean, pick: () => void, blocked?: string];
+const Choice = ({ label, options }: { label: string; options: Option[] }) => <div><span>{label}</span>{options.map(([name, on, pick, blocked]) => <button key={name} aria-pressed={on} disabled={!!blocked} title={blocked} onClick={pick}>{name}</button>)}</div>;
 
 export default function App() {
   const [tables, setTables] = useState<Tables>(SAMPLE);
@@ -44,6 +49,7 @@ export default function App() {
   const [slot, setSlot] = useState<SlotId | null>(null);
   const [dialog, setDialog] = useState<'itq' | 'data' | 'tests' | 'ai' | null>(null);
   const [view, setView] = useState({ explode: false, xray: false });
+  const [look, setLook] = useState<Look>({ bow: 'enclosed', bridge: 'wide', sea: false });
   const [buildKey, setBuildKey] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -88,9 +94,9 @@ export default function App() {
       const text = await readSpec(file);
       let r: Requirements, how = 'Read';
       if (ai) {
-        setBusy(`Claude is reading ${file.name}`);
+        setBusy(`DeepSeek is reading ${file.name}`);
         const lib = await import('./agent/ai');
-        try { r = await lib.readWithAi(ai, text, mine.signal); how = 'Claude read'; }
+        try { r = await lib.readWithAi(ai, text, mine.signal); how = 'DeepSeek read'; }
         catch (e) { if (mine.signal.aborted) return; how = `${lib.explain(e).replace(/\.?$/, '.')} Fixed rules were used instead. Read`; r = parseSpec(text); }
       } else r = parseSpec(text);
       if (mine.signal.aborted) return;
@@ -119,7 +125,7 @@ export default function App() {
 
   const take = useCallback((files: File[]) => {
     if (!files.length) return;
-    if (aiStep) return setError('Claude is still working on the design. Wait for it to finish, or press Stop.');
+    if (aiStep) return setError('DeepSeek is still working on the design. Wait for it to finish, or press Stop.');
     const csv = files.filter((f) => extension(f.name) === 'csv'), specs = files.filter((f) => extension(f.name) !== 'csv');
     if (csv.length && specs.length) return setError('Drop the client spec and the procurement CSV files separately.');
     if (csv.length) return void loadCsvs(csv);
@@ -140,7 +146,7 @@ export default function App() {
   const changeReq = (r: Requirements) => { setReq(r); if (preset && !stale) void rebuild(tables, r, preset, false, 'Requirements updated.'); else setStale(true); };
   const pick = (p: Preset) => { setDesign(p.design); setPreset(p.name); };
   const equip = (id: string | undefined) => { if (!slot || !req) return; const next = { ...design, [slot]: id }; say(`${id ? `Fitted ${cat.byId.get(id)!.name}.` : 'Part removed.'} ${describeChange(cat, design, next, req)}`); setDesign(next); setPreset(null); };
-  /** Hands the message to Claude. Its tools change a working copy, and the page follows after each step. */
+  /** Hands the message to DeepSeek. Its tools change a working copy, and the page follows after each step. */
   const askAi = async (text: string, ai: Ai, req: Requirements) => {
     const mine = (stop.current = new AbortController());
     setAiStep('Thinking');
@@ -171,6 +177,8 @@ export default function App() {
   const presetEvals = useMemo(() => (req && result ? result.presets.map((p) => evaluate(cat, p.design, req)) : []), [cat, req, result]);
   const parts = useMemo(() => partsOf(cat, design), [cat, design]);
   const ready = !!req && !!ev && parts.length > 0;
+  // A forward escort winch works over the bow, so it needs an open foredeck whichever look is chosen.
+  const fwdWinch = !!design.winch && !!cat.byId.get(design.winch)?.features.includes('fwd_winch'), bow = fwdWinch ? 'open' : look.bow;
   const drafts = useMemo(() => (req ? draftItqs(cat, design, req).drafts.length : 0), [cat, design, req]);
   const status = flowStatus({ cat, req, file, busy: !!busy, stale, result, design, preset, ev, drafts, itqOpened, ai: !!ai, toolCalls });
   const mapAction = (id: NodeId) => {
@@ -197,9 +205,14 @@ export default function App() {
       <button key={s.id} disabled={!ready} aria-pressed={slot === s.id} data-bad={bad || undefined} onClick={() => setSlot(slot === s.id ? null : s.id)}><span>{s.name}</span><b title={p?.name}>{p ? p.name : ready ? (bad ? 'Required, empty' : 'Not fitted') : 'Empty'}</b>{p && <small><i data-src={p.source}>{p.source === 'stock' ? 'In yard' : 'To order'}</i>{sgd(p.cost.median * p.qty)}<em>{p.lead} wk</em></small>}</button>); })}</nav>
 
     <main className="bay" inert={!!aiStep} data-shop={(ready && !!slot) || undefined}>
-      <div className="stage"><Suspense fallback={<p className="loading">Opening the bay</p>}><Bay3D cat={cat} design={design} buildKey={buildKey} selected={slot} onSelect={setSlot} {...view} /></Suspense></div>
+      <div className="stage"><Suspense fallback={<p className="loading">Opening the bay</p>}><Bay3D cat={cat} design={design} buildKey={buildKey} selected={slot} onSelect={setSlot} {...view} {...look} bow={bow} /></Suspense></div>
       {ready && !slot && <div className="view"><button aria-pressed={view.xray} onClick={() => setView({ ...view, xray: !view.xray })}>See below deck</button><button aria-pressed={view.explode} onClick={() => setView({ ...view, explode: !view.explode })}>Exploded view</button></div>}
-      {ready && <p className="concept">Concept estimate, not an approved design</p>}
+      {ready && !slot && <div className="looks" role="group" aria-label="Appearance">
+        <Choice label="Bow" options={[['Bulb, enclosed', bow === 'enclosed', () => setLook({ ...look, bow: 'enclosed' }), fwdWinch ? 'The forward winch needs an open foredeck' : undefined], ['Flared, open', bow === 'open', () => setLook({ ...look, bow: 'open' })]]} />
+        <Choice label="Bridge" options={[['Wide', look.bridge === 'wide', () => setLook({ ...look, bridge: 'wide' })], ['Tall', look.bridge === 'tower', () => setLook({ ...look, bridge: 'tower' })]]} />
+        <Choice label="Setting" options={[['Dry dock', !look.sea, () => setLook({ ...look, sea: false })], ['At sea', look.sea, () => setLook({ ...look, sea: true })]]} />
+      </div>}
+      {ready && <p className="concept">Concept estimate, not an approved design. Bow and bridge change the look only, not the figures.</p>}
       {!req && <div className="drop"><h2>Drop a client spec here</h2><p>Word, PDF, Markdown or text. The app reads the requirements and designs a tug from the parts you can get.</p><button className="primary" onClick={() => picker.current?.click()}>Choose a file</button>
         <div className="samples"><h3>Or try a sample</h3>{SAMPLES.map((s) => <div key={s.name}><button className="ghost" onClick={() => void loadSample(s)}>{s.label}</button><a href={s.url} download={s.name}>Download</a></div>)}</div></div>}
       {ready && slot && <Shop key={slot} cat={cat} design={design} slot={slot} req={req!} needed={slotNeeded(cat, slot, req!)} onEquip={equip} onRemove={() => equip(undefined)} onClose={() => setSlot(null)} />}
@@ -211,7 +224,7 @@ export default function App() {
 
     {req && <div className="bottom">
       <RequirementsCard locked={!!aiStep} req={req} onChange={changeReq} stale={stale} onRebuild={() => void rebuild(tables, req, 'Balanced', false)} />
-      <section className="console" aria-label="Console"><header><h2>Console</h2><span className="doc">{ai ? 'Claude' : 'Fixed commands'}</span></header><div className="log" ref={log} aria-live="polite">{messages.map((m, i) => <p key={i} data-who={m.who}>{m.text}</p>)}{aiStep && <p className="step">{aiStep}</p>}</div>
+      <section className="console" aria-label="Console"><header><h2>Console</h2><span className="doc">{ai ? 'DeepSeek' : 'Fixed commands'}</span></header><div className="log" ref={log} aria-live="polite">{messages.map((m, i) => <p key={i} data-who={m.who}>{m.text}</p>)}{aiStep && <p className="step">{aiStep}</p>}</div>
         <form onSubmit={(e) => { e.preventDefault(); send(draft); }}><input aria-label="Ask for a change" placeholder={ai ? 'Ask for a change, or ask why' : 'cheaper battery, keep 6 hours endurance'} title={ai ? undefined : HELP} value={draft} onChange={(e) => setDraft(e.target.value)} />{aiStep ? <button type="button" className="ghost" onClick={() => stop.current?.abort()}>Stop</button> : <button className="primary" disabled={!draft.trim() || !!busy}>{ai ? 'Ask' : 'Run'}</button>}</form></section>
     </div>}
 

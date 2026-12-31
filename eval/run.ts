@@ -1,5 +1,4 @@
 // Live check of the AI against 20 cases. Uses real API calls billed to your key: npm run eval
-import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { Agent, Ai, explain, readWithAi } from '../src/agent/ai';
 import type { ModelId } from '../src/agent/ai/client';
@@ -12,7 +11,9 @@ import type { Requirements } from '../src/engine/types';
 
 const cat = buildCatalogue(SAMPLE), rfq = readFileSync('specs/client_rfq_selat_harbour_tug.md', 'utf8'), email = readFileSync('specs/client_email_kepulauan_tug.txt', 'utf8');
 const base = parseSpec(rfq), built = buildPresets(cat, base), balanced = built.presets[1].design;
-const ai = new Ai(new Anthropic({ maxRetries: 4 }), (process.argv[2] as ModelId | undefined) ?? 'claude-opus-5-6');
+const key = process.env.DEEPSEEK_API_KEY?.trim();
+if (!key) { console.error('No key found. Copy .env.example to .env.local and paste your DeepSeek API key after the equals sign.'); process.exit(1); }
+const ai = new Ai(key, (process.argv[2] as ModelId | undefined) ?? 'deepseek-flash', 4);
 
 type Check = [string, boolean];
 const is = (name: string, got: unknown, want: unknown): Check => [`${name}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`, JSON.stringify(got) === JSON.stringify(want)];
@@ -62,6 +63,6 @@ await Promise.all(Array.from({ length: 4 }, async () => {
 }));
 const score = rows.filter((r) => r.pass).length;
 rows.sort((a, b) => CASES.findIndex((c) => c.id === a.id) - CASES.findIndex((c) => c.id === b.id));
-writeFileSync('eval/results.md', `# AI evaluation\n\n${score} of ${CASES.length} passed with ${ai.model} on ${new Date().toISOString().slice(0, 10)}. The target is 18. Estimated cost US$${ai.spentUsd.toFixed(2)}.\n\n| Case | Result | Seconds | Problem |\n| --- | --- | --- | --- |\n${rows.map((r) => `| ${r.id} | ${r.pass ? 'pass' : 'FAIL'} | ${r.secs.toFixed(1)} | ${r.why.replace(/\|/g, '/')} |`).join('\n')}\n`);
-console.log(`\n${score} of ${CASES.length} passed (target 18). Estimated cost US$${ai.spentUsd.toFixed(2)}. Details in eval/results.md`);
+writeFileSync('eval/results.md', `# AI evaluation\n\n${score} of ${CASES.length} passed with ${ai.model} on ${new Date().toISOString().slice(0, 10)}. The target is 18. Cost at most about US$${ai.spentUsd.toFixed(3)}.\n\n| Case | Result | Seconds | Problem |\n| --- | --- | --- | --- |\n${rows.map((r) => `| ${r.id} | ${r.pass ? 'pass' : 'FAIL'} | ${r.secs.toFixed(1)} | ${r.why.replace(/\|/g, '/')} |`).join('\n')}\n`);
+console.log(`\n${score} of ${CASES.length} passed (target 18). Cost at most about US$${ai.spentUsd.toFixed(3)}. Details in eval/results.md`);
 process.exit(score >= 18 ? 0 : 1);

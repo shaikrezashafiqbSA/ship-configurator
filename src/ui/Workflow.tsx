@@ -47,10 +47,10 @@ export function WorkflowMap({ status, selected, onSelect, onClose, action, ai, t
       <svg viewBox={`0 0 ${W} ${H}`} aria-hidden>{EDGES.map(([a, b]) => <path key={a + b} d={wire(a, b)} data-on={a === selected || b === selected || undefined} data-planned={node(a).kind === 'planned' || node(b).kind === 'planned' || undefined} />)}</svg>
       <h3 style={{ top: 6 }}>Data sources</h3><h3 style={{ top: 284 }}>Your journey</h3><h3 style={{ top: 456 }}>AI and what’s next</h3>
       {NODES.map((x) => <button key={x.id} className="node" data-kind={x.kind} data-state={status[x.id].state} data-linked={linked.has(x.id) || undefined} aria-pressed={selected === x.id} style={{ left: AT[x.id][0], top: AT[x.id][1], width: NW, height: NH }} onClick={() => onSelect(x.id)}>
-        <span><i />{x.who}</span><b>{x.title}</b><small title={status[x.id].text}>{status[x.id].text}</small><em>{x.id === 'read' && ai ? 'Claude, checked by code' : x.method}</em></button>)}
+        <span><i />{x.who}</span><b>{x.title}</b><small title={status[x.id].text}>{status[x.id].text}</small><em>{x.id === 'read' && ai ? 'DeepSeek, checked by code' : x.method}</em></button>)}
     </div></div></div>
     <footer>
-      <div className="about" aria-live="polite"><h2>{n.title}</h2><p>{n.id === 'read' && ai ? 'Claude finds the requirements in any wording and quotes the client for each one. Code confirms every quote is in the document and converts the units. Anything missing or contradictory comes back to you as a question.' : n.what}</p></div>
+      <div className="about" aria-live="polite"><h2>{n.title}</h2><p>{n.id === 'read' && ai ? 'DeepSeek finds the requirements in any wording and quotes the client for each one. Code confirms every quote is in the document and converts the units. Anything missing or contradictory comes back to you as a question.' : n.what}</p></div>
       <dl><div><dt>Table lookup</dt><dd>7 tables</dd></div><div><dt>Vector search</dt><dd>None</dd></div><div><dt>AI tool calls</dt><dd>{ai ? toolCalls : 'AI is off'}</dd></div></dl>
       <div className="steps">{action && <button className="primary" onClick={action.run}>{action.label}</button>}<button className="ghost" disabled={i === 0} onClick={() => onSelect(i < 0 ? STOPS[0] : STOPS[i - 1])}>{i < 0 ? 'First step' : 'Previous'}</button><button className="ghost" disabled={i < 0 || i === STOPS.length - 1} onClick={() => onSelect(STOPS[i + 1])}>Next</button></div>
     </footer>
