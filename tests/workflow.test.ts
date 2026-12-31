@@ -8,7 +8,7 @@ import { buildPresets } from '../src/engine/select';
 import { EDGES, flowStatus, NODES, openQuestions } from '../src/workflow';
 
 const cat = buildCatalogue(SAMPLE);
-const idle = { cat, req: null, file: null, busy: false, stale: false, result: null, design: {}, preset: null, ev: null, drafts: 0, itqOpened: false };
+const idle = { cat, req: null, file: null, busy: false, stale: false, result: null, design: {}, preset: null, ev: null, drafts: 0, itqOpened: false, ai: false, toolCalls: 0 };
 const email = parseSpec(readFileSync('specs/client_email_kepulauan_tug.txt', 'utf8'), new Date());
 
 describe('workflow map', () => {

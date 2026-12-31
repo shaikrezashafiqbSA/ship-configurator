@@ -6,6 +6,9 @@ import { extension, readSpec, SPEC_TYPES } from './data/readFile';
 import { build } from './engine/client';
 import { evaluate, partsOf, sgd, slotNeeded } from './engine/evaluate';
 import type { BuildResult, Design, Preset, PresetName, Requirements, SlotId } from './engine/types';
+import type { Agent, Ai } from './agent/ai';
+import type { Session } from './agent/ai/tools';
+import { AiDialog } from './ui/AiDialog';
 import { DataDialog, ItqDialog, TestsDialog } from './ui/Dialogs';
 import { RequirementsCard } from './ui/RequirementsCard';
 import { Shop } from './ui/Shop';
@@ -39,7 +42,7 @@ export default function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [slot, setSlot] = useState<SlotId | null>(null);
-  const [dialog, setDialog] = useState<'itq' | 'data' | 'tests' | null>(null);
+  const [dialog, setDialog] = useState<'itq' | 'data' | 'tests' | 'ai' | null>(null);
   const [view, setView] = useState({ explode: false, xray: false });
   const [buildKey, setBuildKey] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -48,10 +51,14 @@ export default function App() {
   const [mapAt, setMapAt] = useState<NodeId | null>(null);
   const [file, setFile] = useState<string | null>(null);
   const [itqOpened, setItqOpened] = useState(false);
+  const [ai, setAi] = useState<Ai | null>(null);
+  const [aiStep, setAiStep] = useState<string | null>(null);
+  const [toolCalls, setToolCalls] = useState(0);
+  const agent = useRef<Agent | null>(null), stop = useRef<AbortController | null>(null);
   const picker = useRef<HTMLInputElement>(null), log = useRef<HTMLDivElement>(null), run = useRef(0);
 
   const say = useCallback((text: string, who: Message['who'] = 'agent') => setMessages((m) => [...m, { who, text }]), []);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [messages]);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [messages, aiStep]);
 
   // Errors show in the bay, which the open map would cover.
   useEffect(() => { if (error) setMapAt(null); }, [error]);
@@ -75,15 +82,25 @@ export default function App() {
   }, [say]);
 
   const importSpec = useCallback(async (file: File) => {
+    stop.current?.abort(); const mine = (stop.current = new AbortController());
     setError(null); setBusy(`Reading ${file.name}`);
     try {
-      const r = parseSpec(await readSpec(file)), no = unsupported(r);
+      const text = await readSpec(file);
+      let r: Requirements, how = 'Read';
+      if (ai) {
+        setBusy(`Claude is reading ${file.name}`);
+        const lib = await import('./agent/ai');
+        try { r = await lib.readWithAi(ai, text, mine.signal); how = 'Claude read'; }
+        catch (e) { if (mine.signal.aborted) return; how = `${lib.explain(e).replace(/\.?$/, '.')} Fixed rules were used instead. Read`; r = parseSpec(text); }
+      } else r = parseSpec(text);
+      if (mine.signal.aborted) return;
+      const no = unsupported(r);
       if (no) { setError(no); setBusy(null); return; }
-      setReq(r); setFile(file.name); setSlot(null); setDialog(null);
+      agent.current = null; setReq(r); setFile(file.name); setSlot(null); setDialog(null);
       const ask = [r.budget.value === null && 'budget', r.loadPct.value === null && r.endurance.value !== null && 'average load (30% assumed)', ...(['bollardPull', 'speed', 'endurance', 'chargeTime', 'lengthMax', 'deliveryBy'] as const).filter((k) => r[k].candidates).map((k) => ({ bollardPull: 'bollard pull', speed: 'speed', endurance: 'endurance', chargeTime: 'charge time', lengthMax: 'length', deliveryBy: 'delivery date' })[k])].filter(Boolean);
-      await rebuild(tables, r, 'Balanced', true, `Read ${file.name}.${ask.length ? ` Please confirm on the card: ${ask.join(', ')}.` : ''}${r.unchecked.length ? ` ${r.unchecked.length} client statement${r.unchecked.length > 1 ? 's are' : ' is'} outside what I can check, listed at the end of the card.` : ''}`);
-    } catch (e) { setBusy(null); setError(`Could not read ${file.name}. ${(e as Error).message}`); }
-  }, [rebuild, tables]);
+      await rebuild(tables, r, 'Balanced', true, `${how} ${file.name}.${ask.length ? ` Please confirm on the card: ${ask.join(', ')}.` : ''}${r.unchecked.length ? ` ${r.unchecked.length} client statement${r.unchecked.length > 1 ? 's are' : ' is'} outside what I can check, listed at the end of the card.` : ''}`);
+    } catch (e) { if (mine.signal.aborted) return; setBusy(null); setError(`Could not read ${file.name}. ${(e as Error).message}`); }
+  }, [ai, rebuild, tables]);
 
   const applyTables = useCallback((t: Tables, names: string[]) => {
     try {
@@ -102,12 +119,13 @@ export default function App() {
 
   const take = useCallback((files: File[]) => {
     if (!files.length) return;
+    if (aiStep) return setError('Claude is still working on the design. Wait for it to finish, or press Stop.');
     const csv = files.filter((f) => extension(f.name) === 'csv'), specs = files.filter((f) => extension(f.name) !== 'csv');
     if (csv.length && specs.length) return setError('Drop the client spec and the procurement CSV files separately.');
     if (csv.length) return void loadCsvs(csv);
     if (specs.length > 1) return setError('Drop one client spec at a time.');
     void importSpec(specs[0]);
-  }, [importSpec, loadCsvs]);
+  }, [aiStep, importSpec, loadCsvs]);
 
   useEffect(() => {
     const isFile = (e: DragEvent) => e.dataTransfer?.types.includes('Files');
@@ -122,9 +140,25 @@ export default function App() {
   const changeReq = (r: Requirements) => { setReq(r); if (preset && !stale) void rebuild(tables, r, preset, false, 'Requirements updated.'); else setStale(true); };
   const pick = (p: Preset) => { setDesign(p.design); setPreset(p.name); };
   const equip = (id: string | undefined) => { if (!slot || !req) return; const next = { ...design, [slot]: id }; say(`${id ? `Fitted ${cat.byId.get(id)!.name}.` : 'Part removed.'} ${describeChange(cat, design, next, req)}`); setDesign(next); setPreset(null); };
+  /** Hands the message to Claude. Its tools change a working copy, and the page follows after each step. */
+  const askAi = async (text: string, ai: Ai, req: Requirements) => {
+    const mine = (stop.current = new AbortController());
+    setAiStep('Thinking');
+    const s: Session = { cat, req, design, preset, result, openItq: false, build: (r) => build(tables, r) };
+    const show = () => { setReq(s.req); setResult(s.result); setDesign(s.design); setPreset(s.preset); };
+    const lib = await import('./agent/ai');
+    try {
+      const turn = await (agent.current ??= new lib.Agent(ai)).run(s, text, (label) => { show(); setAiStep(label); setToolCalls((n) => n + 1); }, mine.signal);
+      show(); if (s.req !== req) setStale(false);
+      say(turn.reply); if (turn.unbacked.length) say(`Check before using: ${turn.unbacked.join(', ')}. No table or test returned ${turn.unbacked.length > 1 ? 'these figures' : 'this figure'}.`);
+      if (s.openItq) setDialog('itq');
+    } catch (e) { show(); say(lib.isAbort(e) ? 'Stopped. Any change already made to the design is kept.' : `${lib.explain(e)} Any change already made to the design is kept.`); }
+    finally { setAiStep(null); }
+  };
   const send = (text: string) => {
-    if (!text.trim() || !req || busy) return;
+    if (!text.trim() || !req || busy || aiStep) return;
     setDraft(''); say(text, 'you');
+    if (ai) return void askAi(text, ai, req);
     const r = runCommand(cat, design, req, text);
     if (r.requirements) setReq(r.requirements);
     if (r.rebuild && r.requirements) return void rebuild(tables, r.requirements, preset ?? 'Balanced', false, r.reply);
@@ -138,10 +172,11 @@ export default function App() {
   const parts = useMemo(() => partsOf(cat, design), [cat, design]);
   const ready = !!req && !!ev && parts.length > 0;
   const drafts = useMemo(() => (req ? draftItqs(cat, design, req).drafts.length : 0), [cat, design, req]);
-  const status = flowStatus({ cat, req, file, busy: !!busy, stale, result, design, preset, ev, drafts, itqOpened });
+  const status = flowStatus({ cat, req, file, busy: !!busy, stale, result, design, preset, ev, drafts, itqOpened, ai: !!ai, toolCalls });
   const mapAction = (id: NodeId) => {
     if (id === 'spec') return { label: 'Import client spec', run: () => picker.current?.click() };
     if (['data', 'parts', 'compat', 'stock', 'suppliers', 'purchases', 'history'].includes(id)) return { label: 'Open procurement data', run: () => setDialog('data') };
+    if (id === 'ai') return { label: ai ? 'AI settings' : 'Turn on AI', run: () => setDialog('ai') };
     if (!ready) return undefined;
     if (id === 'read') return { label: 'Go to requirements', run: closeMap };
     if (id === 'design' || id === 'review') return { label: 'Go to the ship', run: closeMap };
@@ -151,17 +186,17 @@ export default function App() {
 
   return <div className="app" data-ready={ready || undefined}>
     <WorkflowStrip status={status} open={mapAt} onOpen={setMapAt} onToggle={() => setMapAt(mapAt ? null : 'spec')} />
-    {mapAt && <WorkflowMap status={status} selected={mapAt} onSelect={setMapAt} onClose={closeMap} action={mapAction(mapAt)} />}
+    {mapAt && <WorkflowMap status={status} selected={mapAt} onSelect={setMapAt} onClose={closeMap} action={mapAction(mapAt)} ai={!!ai} toolCalls={toolCalls} />}
     <header className="top">
-      <h1>Ship Configurator</h1><span className="yard">Straits Marine Services</span>
-      <nav><button className="ghost" onClick={() => picker.current?.click()}>Import client spec</button><button className="ghost" onClick={() => setDialog('data')}>Procurement data{custom.length > 0 && ' (yours)'}</button><button className="primary" disabled={!ready} onClick={() => setDialog('itq')}>Prepare ITQs</button></nav>
+      <h1>Ship Configurator</h1><span className="yard">Rezamarine Services</span>
+      <nav><button className="ghost" onClick={() => picker.current?.click()}>Import client spec</button><button className="ghost" onClick={() => setDialog('data')}>Procurement data{custom.length > 0 && ' (yours)'}</button><button className="ghost" onClick={() => setDialog('ai')}>{ai ? 'AI on' : 'Turn on AI'}</button><button className="primary" disabled={!ready} onClick={() => setDialog('itq')}>Prepare ITQs</button></nav>
       <input ref={picker} type="file" hidden accept={SPEC_TYPES.map((t) => `.${t}`).join(',')} onChange={(e) => { take([...(e.target.files ?? [])]); e.target.value = ''; }} />
     </header>
 
-    <nav className="rail" aria-label="Ship slots"><h2>Slots</h2>{cat.slots.map((s) => { const p = design[s.id] ? cat.byId.get(design[s.id]!) : undefined, bad = ready && ev!.missing.includes(s.id); return (
+    <nav className="rail" inert={!!aiStep} aria-label="Ship slots"><h2>Slots</h2>{cat.slots.map((s) => { const p = design[s.id] ? cat.byId.get(design[s.id]!) : undefined, bad = ready && ev!.missing.includes(s.id); return (
       <button key={s.id} disabled={!ready} aria-pressed={slot === s.id} data-bad={bad || undefined} onClick={() => setSlot(slot === s.id ? null : s.id)}><span>{s.name}</span><b title={p?.name}>{p ? p.name : ready ? (bad ? 'Required, empty' : 'Not fitted') : 'Empty'}</b>{p && <small><i data-src={p.source}>{p.source === 'stock' ? 'In yard' : 'To order'}</i>{sgd(p.cost.median * p.qty)}<em>{p.lead} wk</em></small>}</button>); })}</nav>
 
-    <main className="bay" data-shop={(ready && !!slot) || undefined}>
+    <main className="bay" inert={!!aiStep} data-shop={(ready && !!slot) || undefined}>
       <div className="stage"><Suspense fallback={<p className="loading">Opening the bay</p>}><Bay3D cat={cat} design={design} buildKey={buildKey} selected={slot} onSelect={setSlot} {...view} /></Suspense></div>
       {ready && !slot && <div className="view"><button aria-pressed={view.xray} onClick={() => setView({ ...view, xray: !view.xray })}>See below deck</button><button aria-pressed={view.explode} onClick={() => setView({ ...view, explode: !view.explode })}>Exploded view</button></div>}
       {ready && <p className="concept">Concept estimate, not an approved design</p>}
@@ -172,17 +207,18 @@ export default function App() {
       {error && <div className="error" role="alert"><p>{error}</p><button className="ghost small" onClick={() => setError(null)}>Dismiss</button></div>}
     </main>
 
-    <section className="stats" aria-label="Design results">{ready && result ? <><PresetSwitch presets={result.presets} active={preset} evals={presetEvals} onPick={pick} />{!preset && <p className="edited">Your edited design</p>}<StatsPanel ev={ev!} req={req!} parts={parts} onShowTests={() => setDialog('tests')} /></> : <DataSummary cat={cat} onOpen={() => setDialog('data')} />}</section>
+    <section className="stats" inert={!!aiStep} aria-label="Design results">{ready && result ? <><PresetSwitch presets={result.presets} active={preset} evals={presetEvals} onPick={pick} />{!preset && <p className="edited">Your edited design</p>}<StatsPanel ev={ev!} req={req!} parts={parts} onShowTests={() => setDialog('tests')} /></> : <DataSummary cat={cat} onOpen={() => setDialog('data')} />}</section>
 
     {req && <div className="bottom">
-      <RequirementsCard req={req} onChange={changeReq} stale={stale} onRebuild={() => void rebuild(tables, req, 'Balanced', false)} />
-      <section className="console" aria-label="Console"><header><h2>Console</h2></header><div className="log" ref={log} aria-live="polite">{messages.map((m, i) => <p key={i} data-who={m.who}>{m.text}</p>)}</div>
-        <form onSubmit={(e) => { e.preventDefault(); send(draft); }}><input aria-label="Ask for a change" placeholder="cheaper battery, keep 6 hours endurance" title={HELP} value={draft} onChange={(e) => setDraft(e.target.value)} /><button className="primary" disabled={!draft.trim() || !!busy}>Run</button></form></section>
+      <RequirementsCard locked={!!aiStep} req={req} onChange={changeReq} stale={stale} onRebuild={() => void rebuild(tables, req, 'Balanced', false)} />
+      <section className="console" aria-label="Console"><header><h2>Console</h2><span className="doc">{ai ? 'Claude' : 'Fixed commands'}</span></header><div className="log" ref={log} aria-live="polite">{messages.map((m, i) => <p key={i} data-who={m.who}>{m.text}</p>)}{aiStep && <p className="step">{aiStep}</p>}</div>
+        <form onSubmit={(e) => { e.preventDefault(); send(draft); }}><input aria-label="Ask for a change" placeholder={ai ? 'Ask for a change, or ask why' : 'cheaper battery, keep 6 hours endurance'} title={ai ? undefined : HELP} value={draft} onChange={(e) => setDraft(e.target.value)} />{aiStep ? <button type="button" className="ghost" onClick={() => stop.current?.abort()}>Stop</button> : <button className="primary" disabled={!draft.trim() || !!busy}>{ai ? 'Ask' : 'Run'}</button>}</form></section>
     </div>}
 
     {dragging && <div className="dragging"><p>Drop to design from this spec</p><small>Or drop procurement CSV files to replace the parts data</small></div>}
     {dialog === 'itq' && req && <ItqDialog cat={cat} design={design} req={req} onClose={() => setDialog(null)} />}
     {dialog === 'tests' && ev && <TestsDialog ev={ev} onClose={() => setDialog(null)} />}
+    {dialog === 'ai' && <AiDialog ai={ai} onChange={(x) => { stop.current?.abort(); agent.current = null; setAi(x); setToolCalls(0); }} onClose={() => setDialog(null)} />}
     {dialog === 'data' && <DataDialog cat={cat} custom={custom} problems={problems} onFiles={(f) => void loadCsvs(f)} onReset={() => applyTables(SAMPLE, [])} onClose={() => { setDialog(null); setProblems([]); }} />}
   </div>;
 }

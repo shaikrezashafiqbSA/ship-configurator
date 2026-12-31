@@ -125,3 +125,5 @@ pre { margin: 0; overflow: auto; background: #0d1417; padding: 14px; font: 12.5p
   .bay { height: 72dvh; min-height: 520px; order: 1; } .stats { order: 2; border: 0; } .rail { order: 3; border: 0; } .bottom { order: 4; grid-template-columns: minmax(0, 1fr); } .console { border: 0; border-top: 1px solid var(--line); height: 320px; } .span { grid-column: 1 / -1; } .itq { grid-template-columns: 1fr; } .itq nav { max-height: 130px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.step { color: var(--dim); } .step::after { content: '…'; } .bay[inert], .rail[inert], .stats[inert], .card[inert] { opacity: 0.75; }
+.aiform { display: grid; gap: 12px; max-width: 460px; } .aiform label { display: grid; gap: 4px; color: var(--dim); } .aiform input, .aiform select { background: #0d1417; border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; color: var(--ink); } .aiform option { background: var(--panel); } .plain { color: var(--dim); display: grid; gap: 6px; max-width: 82ch; }

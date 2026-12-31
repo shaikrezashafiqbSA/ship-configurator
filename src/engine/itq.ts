@@ -22,7 +22,7 @@ export function draftItqs(cat: Catalogue, d: Design, req: Requirements, now = ne
     supplier, parts: items, file: `ITQ-DRAFT-${supplier.id}.txt`,
     text: [
       'DRAFT, not sent', 'INVITATION TO QUOTE', '',
-      `Date: ${day(0)}`, 'From: Straits Marine Services, Procurement', `To: ${supplier.name} (${supplier.email})`, `Project: ${req.title}`, '',
+      `Date: ${day(0)}`, 'From: Rezamarine Services, Procurement', `To: ${supplier.name} (${supplier.email})`, `Project: ${req.title}`, '',
       'Please quote for the supply of the following items:', '',
       ...items.flatMap((p, i) => [`${i + 1}. ${p.name}`, `   Reference: ${p.id}`, `   Quantity: ${p.qty}`, ...(specLine(p) ? [`   Specification: ${specLine(p)}`] : []), `   Minimum warranty: ${p.warranty} year${p.warranty > 1 ? 's' : ''}`, '']),
       `Vessel delivery date: ${req.deliveryBy.value ?? 'to be confirmed'}`, 'Please state: unit price in SGD, delivery time in weeks ex-works, warranty, and quotation validity.', `Reply by: ${day(14)}`, '',

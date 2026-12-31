@@ -17,9 +17,18 @@ npm run build    # static site in dist/
 4. Click any step in the strip at the top to open the workflow map: data sources, how each is read, and the steps from client spec to procurement. Left and right arrow keys move through it.
 5. Copy `data/sample/inventory.csv` or `purchases.csv`, edit it, and drop it on the page. The design is rebuilt from your data.
 
+## AI assistant
+
+Click **Turn on AI** and enter a Claude API key. The key stays in the tab's memory and is gone on reload. Without a key the app uses fixed rules.
+
+- **Reading a spec** (`src/agent/ai/reader.ts`): Claude quotes the client for every value. Code checks that each quote is in the document, converts units, and leaves anything unsupported empty or asks. The app never assumes or converts a currency.
+- **Console** (`src/agent/ai/agent.ts`, `tools.ts`): Claude works through 9 tools that run the same engine as the buttons, at most 12 calls per request. It has no tool to send or order anything. Figures in a reply that match no tool result are flagged.
+
+`npm run eval` runs 20 live cases and writes `eval/results.md`. Copy `.env.example` to `.env.local` and add a key first. It makes real, billed API calls.
+
 ## How it decides
 
-- **Reading the spec** (`src/agent/parser.ts`): rules, not an LLM. Missing values stay empty, conflicting values are offered as choices, and statements it cannot check are listed for the project manager.
+- **Reading the spec** (`src/agent/parser.ts`): rules, used when AI is off or fails. Missing values stay empty, conflicting values are offered as choices, and statements it cannot check are listed for the project manager.
 - **Availability** (`src/data/catalogue.ts`): a part counts as in the yard when the full quantity is on hand. Otherwise it needs an active supplier. Parts with neither are never used.
 - **Search** (`src/engine/select.ts`): tries every compatible combination of hull, motors, thrusters, battery, switchboard and charger, then combines the best ones with every set of remaining parts. If nothing fits, it says which single limit to relax and by how much.
 - **Numbers** (`src/engine/evaluate.ts`): cost is the median of past purchases; the design's lead time is its longest part lead time and excludes yard assembly time. The formulas are listed in the app under "Show test formulas".

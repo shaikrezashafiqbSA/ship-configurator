@@ -3,8 +3,8 @@
 import type { EquipmentId, Field, Requirements, WeightKey, Weights } from '../engine/types';
 
 const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fourteen: 14, fifteen: 15, sixteen: 16, eighteen: 18, twenty: 20 };
-const NUM = String.raw`(\d[\d,]*(?:\.\d+)?|\b(?:${Object.keys(WORDS).join('|')})\b)(?:\s*\(\s*\d+\s*\))?`;
-const toNum = (s: string) => WORDS[s.toLowerCase()] ?? Number(s.replace(/,/g, ''));
+export const NUM = String.raw`(\d[\d,]*(?:\.\d+)?|\b(?:${Object.keys(WORDS).join('|')})\b)(?:\s*\(\s*\d+\s*\))?`;
+export const toNum = (s: string) => WORDS[s.toLowerCase()] ?? Number(s.replace(/,/g, ''));
 
 type NumKey = 'bollardPull' | 'speed' | 'endurance' | 'chargeTime' | 'length' | 'months' | 'crew' | 'loadPct' | 'winchBrake';
 /** Each unit has labels that claim a number and rival labels (null) that rule it out. The nearest label wins. */
@@ -46,7 +46,7 @@ export function segments(text: string): string[] {
   return lines.flatMap((l) => l.split(/(?<=[.;!?])\s+(?=[A-Z(])/)).map(clean).filter(Boolean);
 }
 
-const field = <T,>(level: 'hard' | 'target'): Field<T> => ({ value: null, source: null, level });
+export const field = <T,>(level: 'hard' | 'target'): Field<T> => ({ value: null, source: null, level });
 
 function nearest(seg: string, start: number, end: number, labels: [NumKey | null, RegExp][]): NumKey | null {
   let best: NumKey | null = null, dist = Infinity;
@@ -67,7 +67,7 @@ export function addMonths(from: Date, months: number): string {
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-function findDate(s: string): string | null {
+export function findDate(s: string): string | null {
   const iso = s.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/);
   if (iso) return iso[0];
   const dmy = s.match(/\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(20\d\d)\b/i);
@@ -78,7 +78,7 @@ function findDate(s: string): string | null {
 }
 
 /** Collapses the readings for a field: one value fills it, several become candidates. */
-function settle<T>(f: Field<T>, found: { value: T; source: string }[], what: string) {
+export function settle<T>(f: Field<T>, found: { value: T; source: string }[], what: string) {
   const uniq = [...new Map(found.map((x) => [JSON.stringify(x.value), x])).values()];
   if (uniq.length === 1) { f.value = uniq[0].value; f.source = uniq[0].source; }
   else if (uniq.length > 1) { f.candidates = uniq; f.note = `The document gives ${uniq.length} different values for ${what}. Pick one.`; }

@@ -9,9 +9,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "data": "tsx scripts/make_sample_data.ts",
+    "eval": "node --env-file-if-exists=.env.local eval/start.mjs",
     "specs": "tsx scripts/make_sample_specs.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource/barlow": "^6.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
     "@fontsource/ibm-plex-mono": "^6.0.1",
@@ -21,7 +23,8 @@
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

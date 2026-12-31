@@ -21,7 +21,7 @@ function Entry({ value, type, label, placeholder, onCommit }: { value: string; t
   return <input aria-label={label} type={type === 'date' ? 'date' : 'text'} inputMode={type === 'number' ? 'decimal' : undefined} placeholder={placeholder} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === 'Enter' && commit()} />;
 }
 
-export function RequirementsCard({ req, onChange, onRebuild, stale }: { req: Requirements; onChange: (r: Requirements) => void; onRebuild: () => void; stale: boolean }) {
+export function RequirementsCard({ req, onChange, onRebuild, stale, locked }: { locked: boolean; req: Requirements; onChange: (r: Requirements) => void; onRebuild: () => void; stale: boolean }) {
   const set = <K extends keyof Requirements>(k: K, patch: Partial<Field<unknown>>) => onChange({ ...req, [k]: { ...(req[k] as Field<unknown>), candidates: undefined, note: undefined, edited: true, ...patch } });
   const cell = (k: keyof Requirements, label: string, control: React.ReactNode, fmt: (v: never) => string = String) => {
     const f = req[k] as Field<never>;
@@ -38,7 +38,7 @@ export function RequirementsCard({ req, onChange, onRebuild, stale }: { req: Req
   const setWeight = (k: WeightKey, v: string) => { const n = Number(v); if (!(n >= 0) || v === '') return; const next = { ...w, [k]: n / 100 } as Weights, sum = Object.values(next).reduce((a, b) => a + b, 0); if (sum > 0) set('weights', { value: Object.fromEntries(Object.entries(next).map(([q, x]) => [q, x / sum])) }); };
   const open = openQuestions(req);
 
-  return <section className="card" aria-label="Requirements card">
+  return <section className="card" inert={locked} aria-label="Requirements card">
     <header><h2>Requirements</h2><span className="doc" title={req.title}>{req.title}</span>{open > 0 && <span className="flag">{open} need{open > 1 ? '' : 's'} your answer</span>}{stale && <button className="primary small" onClick={onRebuild}>Rebuild presets</button>}</header>
     <div className="reqs">
       {NUMS.map(([k, label, unit]) => cell(k, label, <div className="entry">{unit === 'S$' && <span>S$</span>}<Entry label={label} type="number" placeholder="not stated" value={req[k].value === null ? '' : k === 'budget' ? req[k].value!.toLocaleString('en-US') : String(Number(req[k].value!.toFixed(2)))} onCommit={(v) => { const n = Number(v.replace(/,/g, '')); set(k, { value: v.trim() && n > 0 ? n : null }); }} />{unit && unit !== 'S$' && <span>{unit}</span>}</div>, k === 'budget' ? ((v: number) => sgd(v)) as never : ((v: number) => `${v} ${unit}`) as never))}

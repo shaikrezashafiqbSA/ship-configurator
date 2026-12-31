@@ -4,10 +4,10 @@ export type StopId = 'spec' | 'read' | 'data' | 'design' | 'review' | 'test' | '
 export type TableNode = 'parts' | 'compat' | 'stock' | 'suppliers' | 'purchases' | 'history';
 export type PlannedNode = 'ai' | 'saved' | 'arena' | 'send';
 export type NodeId = StopId | TableNode | PlannedNode;
-export type State = 'done' | 'now' | 'warn' | 'bad' | 'waiting' | 'unused' | 'planned';
+export type State = 'done' | 'now' | 'warn' | 'bad' | 'waiting' | 'off' | 'unused' | 'planned';
 
 export interface FlowNode {
-  id: NodeId; kind: 'step' | 'table' | 'planned';
+  id: NodeId; kind: 'step' | 'table' | 'ai' | 'planned';
   title: string; who: string;
   /** How the node gets its data or answer. */
   method: string;
@@ -28,7 +28,7 @@ export const NODES: FlowNode[] = [
   { id: 'suppliers', kind: 'table', title: 'Suppliers', who: 'Data', method: 'Table lookup', what: 'Who sells what, their rating, and whether they are active. Suspended suppliers are left out. Read from suppliers.csv.' },
   { id: 'purchases', kind: 'table', title: 'Purchase history', who: 'Data', method: 'Table lookup', what: 'What was paid and how long delivery took. Prices and lead times come from here. Read from purchases.csv.' },
   { id: 'history', kind: 'table', title: 'Past ITQs', who: 'Data', method: 'Not used yet', what: 'Loaded from itq_history.csv, but no step uses it yet. If past ITQs are stored as free text, this is where vector search could help find similar jobs.' },
-  { id: 'ai', kind: 'planned', title: 'AI spec reader', who: 'Planned', method: 'Tool calling', what: 'A language model will read unusual wording and call the same lookups and engine as tools. It will not supply any number itself.' },
+  { id: 'ai', kind: 'ai', title: 'AI assistant', who: 'Claude', method: 'Tool calling', what: 'Claude reads the client’s wording, and handles requests in the console by calling the same lookups, search and formulas as tools. Code checks each value it reads against the client’s own words. It supplies no price or test result itself. It needs your own API key.' },
   { id: 'saved', kind: 'planned', title: 'Saved designs', who: 'Planned', method: 'Browser storage', what: 'Designs will be kept in this browser and exported as files, so you can return to one or pass it on.' },
   { id: 'arena', kind: 'planned', title: 'Drivable arena', who: 'Planned', method: 'Simulation', what: 'You will drive the finished design around a harbour and see how it handles.' },
   { id: 'send', kind: 'planned', title: 'Send ITQs', who: 'Planned', method: 'Phase 2', what: 'Drafts will go to suppliers only after a person approves them. Today they can only be downloaded.' },
@@ -38,7 +38,7 @@ export const STOPS = NODES.filter((n) => n.kind === 'step').map((n) => n.id as S
 export const EDGES: [NodeId, NodeId][] = [
   ['spec', 'read'], ['read', 'design'], ['data', 'design'], ['design', 'review'], ['review', 'test'], ['test', 'procure'],
   ['parts', 'data'], ['compat', 'data'], ['stock', 'data'], ['suppliers', 'data'], ['purchases', 'data'], ['suppliers', 'procure'], ['purchases', 'procure'],
-  ['ai', 'read'], ['review', 'saved'], ['test', 'arena'], ['procure', 'send'],
+  ['ai', 'read'], ['ai', 'review'], ['review', 'saved'], ['test', 'arena'], ['procure', 'send'],
 ];
 
 const ASK = ['bollardPull', 'speed', 'endurance', 'loadPct', 'chargeTime', 'lengthMin', 'lengthMax', 'crew', 'winchBrake', 'budget', 'deliveryBy'] as const;
@@ -48,7 +48,7 @@ export const openQuestions = (r: Requirements) => ASK.filter((k) => r[k].candida
 export interface FlowInput {
   cat: Catalogue; req: Requirements | null; file: string | null; busy: boolean; stale: boolean;
   result: BuildResult | null; design: Design; preset: PresetName | null; ev: Evaluation | null;
-  drafts: number; itqOpened: boolean;
+  drafts: number; itqOpened: boolean; ai: boolean; toolCalls: number;
 }
 export type Status = Record<NodeId, { state: State; text: string }>;
 const n = (x: number, one: string, many = `${one}s`) => `${x.toLocaleString('en-US')} ${x === 1 ? one : many}`;
@@ -69,6 +69,6 @@ export function flowStatus(f: FlowInput): Status {
     procure: !ready ? wait : { state: f.itqOpened ? 'done' : 'now', text: f.itqOpened ? `${n(f.drafts, 'draft')} opened` : `${n(f.drafts, 'draft')} ready` },
     parts: rows(c.parts + c.hulls + c.slots, 'row'), compat: rows(c.compatibility, 'rule'), stock: rows(c.inventory, 'row'), suppliers: rows(c.suppliers, 'supplier'), purchases: rows(c.purchases, 'order'),
     history: { state: 'unused', text: `${n(c.itq_history, 'row')}, unused` },
-    ai: planned, saved: planned, arena: planned, send: planned,
+    ai: f.ai ? { state: 'done', text: f.toolCalls ? n(f.toolCalls, 'tool call') : 'On' } : { state: 'off', text: 'Off' }, saved: planned, arena: planned, send: planned,
   };
 }
