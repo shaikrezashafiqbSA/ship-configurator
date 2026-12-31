@@ -1,0 +1,61 @@
+itq_id,part_ids,spec_text,created_at,awarded_supplier_id
+ITQ-001,CHG-03,"Supply of Plug-in shore charger, 2200 kW, 750 V",2026-06-15,SUP-06
+ITQ-002,MOT-08,"Supply of Permanent-magnet motor and drive, 1800 kW, 1000 V",2024-01-27,SUP-14
+ITQ-003,CHG-08,"Supply of Auto-connect shore charger, 3800 kW, 1000 V",2023-09-11,SUP-11
+ITQ-004,BAT-10,"Supply of LFP bank, air-cooled, 7,600 kWh, 750 V",2023-05-17,SUP-16
+ITQ-005,WHL-05,"Supply of Day-boat wheelhouse, 360-degree view, 2 berths",2025-08-30,SUP-24
+ITQ-006,DCK-05,"Supply of Recycled-rubber fenders, bow staple, bollards",2026-09-18,SUP-10
+ITQ-007,WIN-01,"Supply of Hydraulic aft towing winch, single drum, 120 t brake",2024-03-11,SUP-08
+ITQ-008,MOT-11,"Supply of Induction motor and drive, 2250 kW, 750 V",2024-06-21,SUP-03
+ITQ-009,BAT-07,"Supply of LFP bank, air-cooled, 6,800 kWh, 750 V",2023-09-21,SUP-13
+ITQ-010,BAT-02,"Supply of LFP bank, liquid-cooled, 5,200 kWh, 1000 V",2024-10-06,SUP-13
+ITQ-011,CTL-02,Supply of Integrated bridge with power management,2025-08-05,SUP-05
+ITQ-012,DCK-03,"Supply of Cylindrical bow fender, bow staple, side D-fenders",2026-09-13,SUP-19
+ITQ-013,BAT-01,"Supply of LFP bank, air-cooled, 5,200 kWh, 750 V",2024-12-17,SUP-01
+ITQ-014,THR-01,"Supply of Azimuth thruster, standard nozzle, 1500 kW",2026-01-10,SUP-20
+ITQ-015,HUL-03,"Supply of Harbour 25 wide-beam hull, 25.2 m x 12.2 m",2026-01-19,SUP-25
+ITQ-016,DCK-05,"Supply of Recycled-rubber fenders, bow staple, bollards",2025-11-06,SUP-10
+ITQ-017,THR-07,"Supply of Azimuth thruster, standard nozzle, 1900 kW",2024-10-30,SUP-03
+ITQ-018,CHG-04,"Supply of Auto-connect shore charger, 2200 kW, 1000 V",2025-03-24,SUP-18
+ITQ-019,MOT-03,"Supply of Induction motor and drive, 1550 kW, 750 V",2024-09-17,SUP-03
+ITQ-020,CTL-03,"Supply of Integrated bridge, power management, remote diagnostics",2025-10-01,SUP-17
+ITQ-021,WHL-04,"Supply of All-round wheelhouse, 360-degree view, 6 berths",2023-03-05,SUP-23
+ITQ-022,DCK-01,Supply of Tyre fenders and bollards only,2025-09-05,SUP-10
+ITQ-023,MOT-11,"Supply of Induction motor and drive, 2250 kW, 750 V",2024-06-11,SUP-03
+ITQ-024,WHL-04,"Supply of All-round wheelhouse, 360-degree view, 6 berths",2025-05-29,SUP-12
+ITQ-025,CHG-03,"Supply of Plug-in shore charger, 2200 kW, 750 V",2023-05-16,SUP-23
+ITQ-026,BAT-18,"Supply of NMC bank, liquid-cooled, 9,400 kWh, 1000 V",2026-05-23,SUP-04
+ITQ-027,WIN-01,"Supply of Hydraulic aft towing winch, single drum, 120 t brake",2025-07-28,SUP-08
+ITQ-028,CHG-07,"Supply of Plug-in shore charger, 3800 kW, 750 V",2023-08-13,SUP-23
+ITQ-029,BAT-04,"Supply of LFP bank, air-cooled, 6,000 kWh, 750 V",2025-09-29,SUP-04
+ITQ-030,CTL-04,Supply of Integrated bridge with position-keeping assist,2023-09-11,SUP-24
+ITQ-031,CTL-02,Supply of Integrated bridge with power management,2025-02-10,SUP-05
+ITQ-032,THR-12,"Supply of Azimuth thruster, optimised nozzle and seals, 2300 kW",2025-06-23,SUP-03
+ITQ-033,SWB-02,"Supply of DC switchboard with solid-state breakers, 3400 kW, 1000 V",2023-08-02,SUP-18
+ITQ-034,CHG-04,"Supply of Auto-connect shore charger, 2200 kW, 1000 V",2024-04-02,SUP-18
+ITQ-035,BAT-04,"Supply of LFP bank, air-cooled, 6,000 kWh, 750 V",2024-09-03,SUP-04
+ITQ-036,THR-08,"Supply of Azimuth thruster, high-thrust nozzle, 1900 kW",2023-10-30,SUP-03
+ITQ-037,BAT-06,"Supply of NMC bank, liquid-cooled, 6,000 kWh, 1000 V",2025-05-03,SUP-13
+ITQ-038,WHL-05,"Supply of Day-boat wheelhouse, 360-degree view, 2 berths",2026-03-18,SUP-24
+ITQ-039,GEN-03,"Supply of Marine diesel generator set, 600 kW",2023-05-25,SUP-07
+ITQ-040,BAT-14,"Supply of LFP bank, liquid-cooled, 8,400 kWh, 1000 V",2026-02-18,SUP-01
+ITQ-041,SWB-05,"Supply of DC switchboard, 5200 kW, 750 V",2025-09-18,SUP-06
+ITQ-042,WIN-05,"Supply of Electric aft winch, double drum, render-recovery, 200 t brake",2026-07-16,SUP-20
+ITQ-043,THR-10,"Supply of Azimuth thruster, standard nozzle, 2300 kW",2026-05-16,SUP-20
+ITQ-044,MOT-11,"Supply of Induction motor and drive, 2250 kW, 750 V",2025-07-09,SUP-14
+ITQ-045,CHG-06,"Supply of Auto-connect shore charger, 3000 kW, 1000 V",2025-04-09,SUP-06
+ITQ-046,MOT-05,"Supply of Induction motor and drive, 1650 kW, 750 V",2024-11-01,SUP-14
+ITQ-047,SWB-08,"Supply of DC switchboard with solid-state breakers, 6500 kW, 1000 V",2023-04-24,SUP-17
+ITQ-048,BAT-14,"Supply of LFP bank, liquid-cooled, 8,400 kWh, 1000 V",2026-05-27,SUP-01
+ITQ-049,CTL-03,"Supply of Integrated bridge, power management, remote diagnostics",2024-03-26,SUP-05
+ITQ-050,THR-04,"Supply of Azimuth thruster, standard nozzle, 1700 kW",2023-04-25,SUP-20
+ITQ-051,THR-08,"Supply of Azimuth thruster, high-thrust nozzle, 1900 kW",2023-11-24,SUP-20
+ITQ-052,WHL-04,"Supply of All-round wheelhouse, 360-degree view, 6 berths",2024-12-14,SUP-23
+ITQ-053,THR-09,"Supply of Azimuth thruster, optimised nozzle and seals, 1900 kW",2024-08-07,SUP-15
+ITQ-054,MOT-04,"Supply of Permanent-magnet motor and drive, 1550 kW, 1000 V",2025-02-19,SUP-03
+ITQ-055,SWB-08,"Supply of DC switchboard with solid-state breakers, 6500 kW, 1000 V",2024-08-17,SUP-17
+ITQ-056,FIF-05,"Supply of FiFi 1 set, 2 x 1,500 m3/h, remote-controlled",2023-02-10,SUP-14
+ITQ-057,CHG-02,"Supply of Auto-connect shore charger, 1500 kW, 1000 V",2025-12-22,SUP-11
+ITQ-058,WHL-04,"Supply of All-round wheelhouse, 360-degree view, 6 berths",2026-09-21,SUP-12
+ITQ-059,WIN-03,"Supply of Electric aft towing winch, single drum, 150 t brake",2024-05-21,SUP-08
+ITQ-060,SWB-02,"Supply of DC switchboard with solid-state breakers, 3400 kW, 1000 V",2023-08-05,SUP-18

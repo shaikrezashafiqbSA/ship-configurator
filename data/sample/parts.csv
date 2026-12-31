@@ -1,0 +1,97 @@
+part_id,slot_id,name,power_kw,capacity_kwh,voltage_v,dod_pct,efficiency_pct,bp_t_per_kw,brake_t,mass_t,features,quality_rating,warranty_years,co2_kg_per_op_hour,catalogue_price_sgd,status
+HUL-01,hull,"Compact 22 hull, 22.4 m x 10.2 m",,,,,,,,0,,3.5,2,5.9,3050000,active
+HUL-02,hull,"Harbour 24 hull, 24.4 m x 11.2 m",,,,,,,,0,,4,2,7,3550000,active
+HUL-03,hull,"Harbour 25 wide-beam hull, 25.2 m x 12.2 m",,,,,,,,0,,4,2,7.7,3900000,active
+HUL-04,hull,"Terminal 26 hull, 26.6 m x 11.8 m",,,,,,,,0,,4.5,2,8,4250000,active
+HUL-05,hull,"Terminal 28 fine-entry hull, 27.8 m x 11.6 m",,,,,,,,0,,4.5,2,8.3,4850000,active
+HUL-06,hull,"Coastal 32 hull, 31.8 m x 13 m",,,,,,,,0,,4,2,11.1,5900000,active
+MOT-01,propulsion,"Induction motor and drive, 1400 kW, 750 V",1400,,750,,92.5,,,6,,3.5,2,1.6,287000,active
+MOT-02,propulsion,"Permanent-magnet motor and drive, 1400 kW, 1000 V",1400,,1000,,96,,,4.1,,4.5,3,1.1,375000,active
+MOT-03,propulsion,"Induction motor and drive, 1550 kW, 750 V",1550,,750,,92.5,,,6.6,,3.5,2,1.6,318000,active
+MOT-04,propulsion,"Permanent-magnet motor and drive, 1550 kW, 1000 V",1550,,1000,,96,,,4.6,,4.5,3,1.1,415500,active
+MOT-05,propulsion,"Induction motor and drive, 1650 kW, 750 V",1650,,750,,92.5,,,7,,3.5,2,1.6,338500,active
+MOT-06,propulsion,"Permanent-magnet motor and drive, 1650 kW, 1000 V",1650,,1000,,96,,,4.9,,4.5,3,1.1,442000,active
+MOT-07,propulsion,"Induction motor and drive, 1800 kW, 750 V",1800,,750,,92.5,,,7.7,,3.5,2,1.6,369000,active
+MOT-08,propulsion,"Permanent-magnet motor and drive, 1800 kW, 1000 V",1800,,1000,,96,,,5.3,,4.5,3,1.1,482500,active
+MOT-09,propulsion,"Induction motor and drive, 2000 kW, 750 V",2000,,750,,92.5,,,8.5,,3.5,2,1.6,410000,active
+MOT-10,propulsion,"Permanent-magnet motor and drive, 2000 kW, 1000 V",2000,,1000,,96,,,5.9,,4.5,3,1.1,536000,active
+MOT-11,propulsion,"Induction motor and drive, 2250 kW, 750 V",2250,,750,,92.5,,,9.6,,3.5,2,1.6,461500,active
+MOT-12,propulsion,"Permanent-magnet motor and drive, 2250 kW, 1000 V",2250,,1000,,96,,,6.6,,4.5,3,1.1,603000,active
+THR-01,thrusters,"Azimuth thruster, standard nozzle, 1500 kW",1500,,,,,0.015,,17,,3,1,1.5,378000,active
+THR-02,thrusters,"Azimuth thruster, high-thrust nozzle, 1500 kW",1500,,,,,0.0157,,16.3,,4,2,1.2,457500,active
+THR-03,thrusters,"Azimuth thruster, optimised nozzle and seals, 1500 kW",1500,,,,,0.0164,,15.3,,4.5,3,0.8,558000,discontinued
+THR-04,thrusters,"Azimuth thruster, standard nozzle, 1700 kW",1700,,,,,0.015,,19.3,,3,1,1.5,428500,active
+THR-05,thrusters,"Azimuth thruster, high-thrust nozzle, 1700 kW",1700,,,,,0.0157,,18.5,,4,2,1.2,518500,active
+THR-06,thrusters,"Azimuth thruster, optimised nozzle and seals, 1700 kW",1700,,,,,0.0164,,17.3,,4.5,3,0.8,632500,active
+THR-07,thrusters,"Azimuth thruster, standard nozzle, 1900 kW",1900,,,,,0.015,,21.6,,3,1,1.5,479000,active
+THR-08,thrusters,"Azimuth thruster, high-thrust nozzle, 1900 kW",1900,,,,,0.0157,,20.7,,4,2,1.2,579500,active
+THR-09,thrusters,"Azimuth thruster, optimised nozzle and seals, 1900 kW",1900,,,,,0.0164,,19.4,,4.5,3,0.8,707000,active
+THR-10,thrusters,"Azimuth thruster, standard nozzle, 2300 kW",2300,,,,,0.015,,26.1,,3,1,1.5,579500,active
+THR-11,thrusters,"Azimuth thruster, high-thrust nozzle, 2300 kW",2300,,,,,0.0157,,25,,4,2,1.2,701500,active
+THR-12,thrusters,"Azimuth thruster, optimised nozzle and seals, 2300 kW",2300,,,,,0.0164,,23.5,,4.5,3,0.8,855500,active
+BAT-01,battery,"LFP bank, air-cooled, 5,200 kWh, 750 V",,5200,750,82,,,,58.2,,3.5,5,10.9,2106000,active
+BAT-02,battery,"LFP bank, liquid-cooled, 5,200 kWh, 1000 V",,5200,1000,88,,,,54.1,,4.5,8,8.8,2574000,active
+BAT-03,battery,"NMC bank, liquid-cooled, 5,200 kWh, 1000 V",,5200,1000,80,,,,39.5,,4,6,15.1,3068000,active
+BAT-04,battery,"LFP bank, air-cooled, 6,000 kWh, 750 V",,6000,750,82,,,,67.2,,3.5,5,12.6,2430000,discontinued
+BAT-05,battery,"LFP bank, liquid-cooled, 6,000 kWh, 1000 V",,6000,1000,88,,,,62.4,,4.5,8,10.2,2970000,active
+BAT-06,battery,"NMC bank, liquid-cooled, 6,000 kWh, 1000 V",,6000,1000,80,,,,45.6,,4,6,17.4,3540000,active
+BAT-07,battery,"LFP bank, air-cooled, 6,800 kWh, 750 V",,6800,750,82,,,,76.2,,3.5,5,14.3,2754000,active
+BAT-08,battery,"LFP bank, liquid-cooled, 6,800 kWh, 1000 V",,6800,1000,88,,,,70.7,,4.5,8,11.6,3366000,active
+BAT-09,battery,"NMC bank, liquid-cooled, 6,800 kWh, 1000 V",,6800,1000,80,,,,51.7,,4,6,19.7,4012000,active
+BAT-10,battery,"LFP bank, air-cooled, 7,600 kWh, 750 V",,7600,750,82,,,,85.1,,3.5,5,16,3078000,active
+BAT-11,battery,"LFP bank, liquid-cooled, 7,600 kWh, 1000 V",,7600,1000,88,,,,79,,4.5,8,12.9,3762000,active
+BAT-12,battery,"NMC bank, liquid-cooled, 7,600 kWh, 1000 V",,7600,1000,80,,,,57.8,,4,6,22,4484000,active
+BAT-13,battery,"LFP bank, air-cooled, 8,400 kWh, 750 V",,8400,750,82,,,,94.1,,3.5,5,17.6,3402000,active
+BAT-14,battery,"LFP bank, liquid-cooled, 8,400 kWh, 1000 V",,8400,1000,88,,,,87.4,,4.5,8,14.3,4158000,active
+BAT-15,battery,"NMC bank, liquid-cooled, 8,400 kWh, 1000 V",,8400,1000,80,,,,63.8,,4,6,24.4,4956000,active
+BAT-16,battery,"LFP bank, air-cooled, 9,400 kWh, 750 V",,9400,750,82,,,,105.3,,3.5,5,19.7,3807000,active
+BAT-17,battery,"LFP bank, liquid-cooled, 9,400 kWh, 1000 V",,9400,1000,88,,,,97.8,,4.5,8,16,4653000,active
+BAT-18,battery,"NMC bank, liquid-cooled, 9,400 kWh, 1000 V",,9400,1000,80,,,,71.4,,4,6,27.3,5546000,active
+SWB-01,switchboard,"DC switchboard, 3400 kW, 750 V",3400,,750,,,,,3.8,,3.5,2,0.5,258000,active
+SWB-02,switchboard,"DC switchboard with solid-state breakers, 3400 kW, 1000 V",3400,,1000,,,,,3,,4.5,4,0.4,347500,active
+SWB-03,switchboard,"DC switchboard, 4200 kW, 750 V",4200,,750,,,,,4.7,,3.5,2,0.5,296500,active
+SWB-04,switchboard,"DC switchboard with solid-state breakers, 4200 kW, 1000 V",4200,,1000,,,,,3.7,,4.5,4,0.4,396000,active
+SWB-05,switchboard,"DC switchboard, 5200 kW, 750 V",5200,,750,,,,,5.8,,3.5,2,0.5,344500,active
+SWB-06,switchboard,"DC switchboard with solid-state breakers, 5200 kW, 1000 V",5200,,1000,,,,,4.5,,4.5,4,0.4,457000,active
+SWB-07,switchboard,"DC switchboard, 6500 kW, 750 V",6500,,750,,,,,7.2,,3.5,2,0.5,407000,active
+SWB-08,switchboard,"DC switchboard with solid-state breakers, 6500 kW, 1000 V",6500,,1000,,,,,5.7,,4.5,4,0.4,536500,active
+CHG-01,charging,"Plug-in shore charger, 1500 kW, 750 V",1500,,750,,94,,,1.6,,3.5,2,0.6,297000,active
+CHG-02,charging,"Auto-connect shore charger, 1500 kW, 1000 V",1500,,1000,,96.5,,,2.3,,4.5,3,0.5,438000,active
+CHG-03,charging,"Plug-in shore charger, 2200 kW, 750 V",2200,,750,,94,,,1.6,,3.5,2,0.6,393500,active
+CHG-04,charging,"Auto-connect shore charger, 2200 kW, 1000 V",2200,,1000,,96.5,,,2.3,,4.5,3,0.5,558500,active
+CHG-05,charging,"Plug-in shore charger, 3000 kW, 750 V",3000,,750,,94,,,1.6,,3.5,2,0.6,504000,active
+CHG-06,charging,"Auto-connect shore charger, 3000 kW, 1000 V",3000,,1000,,96.5,,,2.3,,4.5,3,0.5,696000,active
+CHG-07,charging,"Plug-in shore charger, 3800 kW, 750 V",3800,,750,,94,,,1.6,,3.5,2,0.6,614500,active
+CHG-08,charging,"Auto-connect shore charger, 3800 kW, 1000 V",3800,,1000,,96.5,,,2.3,,4.5,3,0.5,833500,active
+CHG-09,charging,"Plug-in shore charger, 4600 kW, 750 V",4600,,750,,94,,,1.6,,3.5,2,0.6,725000,active
+CHG-10,charging,"Auto-connect shore charger, 4600 kW, 1000 V",4600,,1000,,96.5,,,2.3,,4.5,3,0.5,971000,active
+GEN-01,generator,"Marine diesel generator set, 300 kW",300,,,,,,,3.4,generator,3,2,4.1,141000,active
+GEN-02,generator,"Marine diesel generator set, 450 kW",450,,,,,,,4.6,generator,3.5,2,5.8,211500,active
+GEN-03,generator,"Marine diesel generator set, 600 kW",600,,,,,,,5.9,generator,4,2,7,282000,active
+GEN-04,generator,"HVO-ready generator set, 450 kW",450,,,,,,,4.9,generator;hvo,4.5,2,3.2,288000,active
+WIN-01,winch,"Hydraulic aft towing winch, single drum, 120 t brake",,,,,,,120,13.5,aft_winch,3,1,2.4,345000,active
+WIN-02,winch,"Hydraulic aft towing winch, double drum, 150 t brake",,,,,,,150,17.8,aft_winch,3.5,2,2.6,455000,active
+WIN-03,winch,"Electric aft towing winch, single drum, 150 t brake",,,,,,,150,12.4,aft_winch,4,2,1.1,520000,active
+WIN-04,winch,"Electric aft winch, render-recovery, 180 t brake",,,,,,,180,14.2,aft_winch;render_recovery,4.5,3,0.9,745000,active
+WIN-05,winch,"Electric aft winch, double drum, render-recovery, 200 t brake",,,,,,,200,18.6,aft_winch;render_recovery,4.5,4,1,910000,active
+WIN-06,winch,"Forward escort winch, single drum, 150 t brake",,,,,,,150,12.9,fwd_winch,4,2,1.2,490000,active
+WIN-07,winch,"Compact hydraulic aft winch, 90 t brake",,,,,,,90,10.1,aft_winch,2.5,1,2.9,270000,active
+FIF-01,firefighting,"Single monitor set, 600 m3/h (below FiFi 1)",,,,,,,,2.2,fifi_half,3,1,0.7,140000,active
+FIF-02,firefighting,"FiFi 1 set, 2 x 1,200 m3/h, engine-room pumps",,,,,,,,5.6,fifi1,3.5,2,1.5,365000,active
+FIF-03,firefighting,"FiFi 1 set, 2 x 1,200 m3/h, electric pumps",,,,,,,,4.8,fifi1,4,2,0.8,440000,active
+FIF-04,firefighting,"FiFi 1 set with water-spray curtain, electric pumps",,,,,,,,5.9,fifi1;water_spray,4.5,3,0.9,560000,active
+FIF-05,firefighting,"FiFi 1 set, 2 x 1,500 m3/h, remote-controlled",,,,,,,,5.3,fifi1,4.5,3,0.8,615000,active
+DCK-01,deckgear,Tyre fenders and bollards only,,,,,,,,6.8,fenders,2.5,1,0.6,78000,active
+DCK-02,deckgear,"Extruded rubber fenders, bow staple, bollards",,,,,,,,8.4,fenders;bow_staple,3.5,2,0.5,165000,active
+DCK-03,deckgear,"Cylindrical bow fender, bow staple, side D-fenders",,,,,,,,9.2,fenders;bow_staple,4,3,0.5,215000,active
+DCK-04,deckgear,"Foam-core fenders, stainless bow staple, tow hook",,,,,,,,7.1,fenders;bow_staple;tow_hook,4.5,4,0.4,298000,active
+DCK-05,deckgear,"Recycled-rubber fenders, bow staple, bollards",,,,,,,,8.9,fenders;bow_staple,3.5,2,0.2,178000,active
+WHL-01,wheelhouse,"Standard wheelhouse, 270-degree view, 4 berths",,,,,,,,17,crew_4,3,1,1.2,395000,active
+WHL-02,wheelhouse,"All-round wheelhouse, 360-degree view, 4 berths",,,,,,,,18.2,view_360;crew_4,3.5,2,1.2,485000,active
+WHL-03,wheelhouse,"All-round aluminium wheelhouse, 360-degree view, 4 berths",,,,,,,,12.6,view_360;crew_4,4.5,3,1,640000,active
+WHL-04,wheelhouse,"All-round wheelhouse, 360-degree view, 6 berths",,,,,,,,22.4,view_360;crew_6,4,2,1.5,615000,active
+WHL-05,wheelhouse,"Day-boat wheelhouse, 360-degree view, 2 berths",,,,,,,,13.8,view_360;crew_2,3.5,2,0.9,420000,active
+CTL-01,control,Basic navigation and alarm system,,,,,,,,0.9,,3,1,0.4,210000,active
+CTL-02,control,Integrated bridge with power management,,,,,,,,1.2,power_management,4,2,0.3,345000,active
+CTL-03,control,"Integrated bridge, power management, remote diagnostics",,,,,,,,1.3,power_management;remote_diagnostics,4.5,3,0.3,455000,active
+CTL-04,control,Integrated bridge with position-keeping assist,,,,,,,,1.5,power_management;position_keeping,4.5,3,0.3,590000,active

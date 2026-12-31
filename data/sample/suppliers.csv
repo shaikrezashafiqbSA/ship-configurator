@@ -1,0 +1,26 @@
+supplier_id,name,categories,contact_email,quality_rating,typical_lead_weeks,status
+SUP-01,Supplier 01,hull;battery,sales1@example.com,4.1,44,active
+SUP-02,Supplier 02,propulsion;firefighting,sales2@example.com,4.6,26,active
+SUP-03,Supplier 03,thrusters;propulsion,sales3@example.com,3.2,34,active
+SUP-04,Supplier 04,battery;generator,sales4@example.com,3.4,28,active
+SUP-05,Supplier 05,switchboard;control,sales5@example.com,4.6,21,active
+SUP-06,Supplier 06,charging;switchboard,sales6@example.com,3.3,28,active
+SUP-07,Supplier 07,generator;deckgear,sales7@example.com,4.4,14,active
+SUP-08,Supplier 08,winch;thrusters,sales8@example.com,3.2,33,active
+SUP-09,Supplier 09,firefighting;winch,sales9@example.com,4.2,25,suspended
+SUP-10,Supplier 10,deckgear;hull,sales10@example.com,2.8,33,active
+SUP-11,Supplier 11,wheelhouse;charging,sales11@example.com,4.6,21,active
+SUP-12,Supplier 12,control;wheelhouse,sales12@example.com,4,17,active
+SUP-13,Supplier 13,hull;battery,sales13@example.com,3.4,39,active
+SUP-14,Supplier 14,propulsion;firefighting,sales14@example.com,3.2,27,active
+SUP-15,Supplier 15,thrusters;propulsion,sales15@example.com,3.9,29,active
+SUP-16,Supplier 16,battery;generator,sales16@example.com,3.2,30,active
+SUP-17,Supplier 17,switchboard;control,sales17@example.com,3.8,23,active
+SUP-18,Supplier 18,charging;switchboard,sales18@example.com,3.5,25,active
+SUP-19,Supplier 19,generator;deckgear,sales19@example.com,2.9,13,suspended
+SUP-20,Supplier 20,winch;thrusters,sales20@example.com,4,34,active
+SUP-21,Supplier 21,firefighting;winch,sales21@example.com,3.3,25,active
+SUP-22,Supplier 22,deckgear;hull,sales22@example.com,3.2,31,active
+SUP-23,Supplier 23,wheelhouse;charging,sales23@example.com,4.4,27,active
+SUP-24,Supplier 24,control;wheelhouse,sales24@example.com,3.9,18,active
+SUP-25,Supplier 25,hull;battery,sales25@example.com,3.4,42,active

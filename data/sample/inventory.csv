@@ -1,0 +1,23 @@
+part_id,qty_on_hand,location,ready_weeks
+HUL-03,1,"Slipway 2 (stock hull, 40% complete)",30
+MOT-03,3,Warehouse B,4
+MOT-05,3,Batam store,2
+MOT-06,1,Batam store,3
+MOT-07,2,Warehouse B,2
+MOT-12,2,Warehouse B,2
+THR-05,2,Warehouse B,3
+BAT-03,1,Batam store,1
+BAT-10,1,Warehouse A,1
+SWB-03,1,Batam store,4
+SWB-04,1,Batam store,4
+SWB-08,1,Warehouse B,1
+GEN-02,1,Warehouse A,2
+WIN-03,1,Warehouse B,1
+FIF-02,1,Warehouse A,3
+FIF-05,1,Warehouse B,2
+DCK-01,1,Batam store,1
+DCK-03,1,Batam store,1
+DCK-05,1,Batam store,1
+WHL-05,1,Warehouse B,2
+CTL-01,1,Batam store,4
+CTL-03,1,Batam store,4

@@ -1,0 +1,13 @@
+slot_id,name,qty,required_for
+hull,Hull and outfitting,1,always
+propulsion,Propulsion motors and drives,2,always
+thrusters,Azimuth thrusters,2,always
+battery,Battery bank,1,always
+switchboard,DC switchboard,1,always
+charging,Shore charging,1,always
+generator,Backup generator,1,if_requested
+winch,Towing winch,1,always
+firefighting,Fire-fighting,1,if_requested
+deckgear,Fenders and deck gear,1,always
+wheelhouse,Wheelhouse and accommodation,1,always
+control,Control and navigation,1,always

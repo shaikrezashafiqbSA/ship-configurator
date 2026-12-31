@@ -1,0 +1,28 @@
+part_a,part_b,rule,reason
+HUL-01,THR-10,hull_class,Thruster well is too large for this hull
+HUL-02,THR-10,hull_class,Thruster well is too large for this hull
+HUL-01,THR-11,hull_class,Thruster well is too large for this hull
+HUL-02,THR-11,hull_class,Thruster well is too large for this hull
+HUL-01,THR-12,hull_class,Thruster well is too large for this hull
+HUL-02,THR-12,hull_class,Thruster well is too large for this hull
+HUL-01,THR-07,hull_class,Thruster well is too large for this hull
+HUL-01,THR-08,hull_class,Thruster well is too large for this hull
+HUL-01,THR-09,hull_class,Thruster well is too large for this hull
+HUL-01,WIN-02,hull_class,Winch foundation exceeds the aft deck strength
+HUL-02,WIN-02,hull_class,Winch foundation exceeds the aft deck strength
+HUL-01,WIN-05,hull_class,Winch foundation exceeds the aft deck strength
+HUL-02,WIN-05,hull_class,Winch foundation exceeds the aft deck strength
+HUL-01,WHL-04,hull_class,Six-berth deckhouse does not fit this hull
+HUL-02,WHL-04,hull_class,Six-berth deckhouse does not fit this hull
+HUL-03,WHL-04,hull_class,Six-berth deckhouse does not fit this hull
+MOT-02,FIF-02,mounting,Permanent-magnet motor has no pump take-off for engine-room fire pumps
+MOT-04,FIF-02,mounting,Permanent-magnet motor has no pump take-off for engine-room fire pumps
+MOT-06,FIF-02,mounting,Permanent-magnet motor has no pump take-off for engine-room fire pumps
+MOT-08,FIF-02,mounting,Permanent-magnet motor has no pump take-off for engine-room fire pumps
+MOT-10,FIF-02,mounting,Permanent-magnet motor has no pump take-off for engine-room fire pumps
+MOT-12,FIF-02,mounting,Permanent-magnet motor has no pump take-off for engine-room fire pumps
+CTL-01,CHG-02,protocol,Auto-connect charging needs a power management system
+CTL-01,CHG-04,protocol,Auto-connect charging needs a power management system
+CTL-01,CHG-06,protocol,Auto-connect charging needs a power management system
+CTL-01,CHG-08,protocol,Auto-connect charging needs a power management system
+CTL-01,CHG-10,protocol,Auto-connect charging needs a power management system

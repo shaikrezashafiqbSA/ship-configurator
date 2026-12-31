@@ -1,0 +1,8 @@
+{
+  "status": "Indicative. To be confirmed by a naval architect before any client use.",
+  "hotel_load_kw": { "value": 45, "note": "Assumed constant load for navigation, HVAC and accommodation on a harbour tug." },
+  "grid_kg_co2_per_kwh": { "value": 0.41, "note": "Approximate Singapore grid emission factor, applied to shore electricity." },
+  "default_load_pct": { "value": 30, "note": "Used only when the client states no duty cycle; always flagged in the UI." },
+  "bollard_pull": { "note": "Thruster nozzle factor (t per kW) is on each thruster in parts.csv, 0.0150 to 0.0164." },
+  "admiralty_c": { "note": "Per hull in hulls.csv, for power in kW, displacement in t and speed in knots." }
+}
